@@ -512,3 +512,8 @@ graph TB
     style G fill:#e1f5fe
     style K fill:#fff3e0
     style N fill:#e8f5e8
+
+
+## Articles
+
+See [docs/ARTICLE.md](docs/ARTICLE.md) for the article prepared from this product (in preparation) and [docs/TRL.md](docs/TRL.md) for its TRL 4 evidence.
