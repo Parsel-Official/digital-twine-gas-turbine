@@ -28,3 +28,9 @@ yarn-error.log*
 # OS specific
 .DS_Store
 Thumbs.db
+
+# Downloaded data cache (use data/raw/ for committed data)
+data/uci/
+
+# Large model files (regenerate with validate_trl5.py)
+results/**/*.pkl
