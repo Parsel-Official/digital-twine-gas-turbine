@@ -220,12 +220,16 @@ class OPCUAClient:
 
         # 4. Bounds enforcement
         if parameter == "load_factor":
-            lower = float(
-                os.getenv("OPCUA_LOAD_FACTOR_MIN", str(LOAD_FACTOR_MIN))
-            )
-            upper = float(
-                os.getenv("OPCUA_LOAD_FACTOR_MAX", str(LOAD_FACTOR_MAX))
-            )
+            try:
+                lower = float(
+                    os.getenv("OPCUA_LOAD_FACTOR_MIN", str(LOAD_FACTOR_MIN))
+                )
+                upper = float(
+                    os.getenv("OPCUA_LOAD_FACTOR_MAX", str(LOAD_FACTOR_MAX))
+                )
+            except ValueError:
+                logger.error("Invalid configured bounds for %s", parameter)
+                return False
         else:
             # Pressure/temperature writes stay denied until a plant
             # integration owner explicitly configures their bounds.
