@@ -101,7 +101,14 @@ def train_rto_model(config: dict):
     )
     print("Initialization complete.")
 
-    artifacts_dir = os.path.join(PROJECT_ROOT, "artifacts")
+    # CHANGED: an optional "artifacts_subdir" config lets candidate runs train
+    # without touching the production artifacts in artifacts/ (e.g.
+    # "candidates/v1"). Production runs keep the original behaviour.
+    artifacts_subdir = config.get("artifacts_subdir")
+    if artifacts_subdir:
+        artifacts_dir = os.path.join(PROJECT_ROOT, "artifacts", artifacts_subdir)
+    else:
+        artifacts_dir = os.path.join(PROJECT_ROOT, "artifacts")
     os.makedirs(artifacts_dir, exist_ok=True)
 
     # -------- 4. Training and Evaluation Loop --------
@@ -207,6 +214,12 @@ def train_rto_model(config: dict):
                     "state": {0: "batch"},
                     "load_factor": {0: "batch"},
                 },
+                # CHANGED: pin the legacy TorchScript exporter so the artifact
+                # is a single self-contained .onnx file. The torch>=2.9 dynamo
+                # exporter writes external .onnx.data files by default, which
+                # breaks the single-file deployment contract (rto_consumer and
+                # the Docker artifacts copy assume one file).
+                dynamo=False,
             )
             print(f"  -> Best policy exported to {onnx_path}")
     print("\n--- Saving Scaler Separately ---")
