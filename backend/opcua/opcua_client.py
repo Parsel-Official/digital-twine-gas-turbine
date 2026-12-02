@@ -4,6 +4,7 @@ Implements secure connection with restricted credentials for RTO control.
 """
 
 import os
+import math
 import logging
 from typing import Optional, Dict, Any, List
 from datetime import datetime
@@ -174,12 +175,54 @@ class OPCUAClient:
         Returns:
             True if successful, False otherwise
         """
-        if parameter not in self.control_nodes:
-            logger.error(f"Unknown parameter: {parameter}")
+        # Physical writes are disabled by default. Demo and CI must remain read-only.
+        if os.getenv("OPCUA_PHYSICAL_WRITE_ENABLED", "false").strip().lower() != "true":
+            logger.warning("OPC-UA physical writes are disabled; rejecting setpoint write")
             return False
-        
+
+        # Never allow writes to status or arbitrary nodes.
+        if parameter not in {"load_factor", "pressure_setpoint", "temperature_setpoint"}:
+            logger.error("Parameter is not an approved writable setpoint: %s", parameter)
+            return False
+
+        try:
+            numeric_value = float(value)
+        except (TypeError, ValueError):
+            logger.error("Setpoint must be numeric")
+            return False
+
+        if not math.isfinite(numeric_value):
+            logger.error("Setpoint must be finite")
+            return False
+
+        # Load factor has a project-defined hard operating envelope.
+        if parameter == "load_factor":
+            lower = float(os.getenv("OPCUA_LOAD_FACTOR_MIN", "0.20"))
+            upper = float(os.getenv("OPCUA_LOAD_FACTOR_MAX", "0.95"))
+        else:
+            # Pressure and temperature writes remain denied until explicit bounds
+            # are configured by the plant integration owner.
+            suffix = "PRESSURE" if parameter == "pressure_setpoint" else "TEMPERATURE"
+            lower_raw = os.getenv(f"OPCUA_{suffix}_SETPOINT_MIN")
+            upper_raw = os.getenv(f"OPCUA_{suffix}_SETPOINT_MAX")
+            if lower_raw is None or upper_raw is None:
+                logger.error("Missing configured bounds for %s", parameter)
+                return False
+            try:
+                lower, upper = float(lower_raw), float(upper_raw)
+            except ValueError:
+                logger.error("Invalid configured bounds for %s", parameter)
+                return False
+
+        if not math.isfinite(lower) or not math.isfinite(upper) or lower > upper:
+            logger.error("Invalid setpoint bounds for %s", parameter)
+            return False
+        if not lower <= numeric_value <= upper:
+            logger.error("Setpoint %.6f outside permitted bounds [%.6f, %.6f]", numeric_value, lower, upper)
+            return False
+
         node_id = self.control_nodes[parameter]
-        return await self.write_node(node_id, value, ua.VariantType.Float)
+        return await self.write_node(node_id, numeric_value, ua.VariantType.Float)
 
     async def get_system_status(self) -> Optional[str]:
         """Get current system status."""
@@ -229,6 +272,20 @@ class OPCUAControlExecutor:
         Returns:
             Action proposal dictionary
         """
+        if not action_id or action_id in self.pending_actions:
+            raise ValueError("Action ID must be non-empty and unique")
+        if parameter not in {"load_factor", "pressure_setpoint", "temperature_setpoint"}:
+            raise ValueError("Unsupported control parameter")
+        try:
+            current_value = float(current_value)
+            proposed_value = float(proposed_value)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Control values must be numeric") from exc
+        if not math.isfinite(current_value) or not math.isfinite(proposed_value):
+            raise ValueError("Control values must be finite")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("A non-empty reason is required")
+
         action = {
             "action_id": action_id,
             "parameter": parameter,
@@ -262,8 +319,12 @@ class OPCUAControlExecutor:
         if action_id not in self.pending_actions:
             logger.error(f"Action {action_id} not found")
             return False
-        
+
         action = self.pending_actions[action_id]
+        if action.get("status") != "pending_approval":
+            logger.warning("Action %s cannot be approved from status %s", action_id, action.get("status"))
+            return False
+
         action["status"] = "approved"
         action["approved_by"] = engineer_username
         action["approved_at"] = datetime.utcnow().isoformat()
@@ -292,10 +353,15 @@ class OPCUAControlExecutor:
                 "error": f"Action status is {action['status']}, not approved",
             }
         
-        # Execute the control change
-        success = await self.client.write_control_setpoint(
-            action["parameter"], action["proposed_value"]
-        )
+        # Claim the action before awaiting I/O to prevent concurrent/repeated execution.
+        action["status"] = "executing"
+        try:
+            success = await self.client.write_control_setpoint(
+                action["parameter"], action["proposed_value"]
+            )
+        except Exception:
+            action["status"] = "failed"
+            raise
         
         execution_result = {
             "action_id": action_id,
