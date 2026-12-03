@@ -44,6 +44,91 @@ def evaluate_policy(agent: PPOAgent, eval_env: CompressorEnv, seed: int, max_ste
     return total_eval_reward
 
 
+def collect_rollout(agent, train_env, seed, timesteps, device):
+    """Collects one PPO rollout from ``train_env``.
+
+    Extracted (behaviour-preserving) from ``train_rto_model`` so the
+    collector + GAE interplay can be integration-tested.
+
+    Returns a dict with the transition batches and the bootstrap value:
+      states/actions/log_probs/values  - per-step tensors
+      rewards                          - per-step reward tensors
+      dones/truncations                - terminated/truncated flags
+      boundary_next_values             - critic value of the successor at
+        episode boundaries (zeros elsewhere)
+      final_value                      - critic value of the observation AFTER
+        the last transition (used only when the rollout ends mid-episode)
+      ended_on_boundary                - True if the last step terminated or
+        truncated
+    """
+    state, _ = train_env.reset(seed=seed)
+    states, actions, log_probs, rewards, values = [], [], [], [], []
+    dones, truncations, boundary_next_values = [], [], []
+
+    steps_collected = 0
+    while steps_collected < timesteps:
+        state_tensor = torch.tensor(state, dtype=torch.float32).to(device)
+        action, log_prob, value = agent.select_action(state_tensor)
+
+        next_state, reward, terminated, truncated, _ = train_env.step(
+            action.cpu().numpy()
+        )
+
+        # Store experience
+        states.append(state_tensor)
+        actions.append(action)
+        log_probs.append(log_prob)
+        values.append(value)
+        rewards.append(torch.tensor(reward, dtype=torch.float32).to(device))
+        # GAE masking uses 'terminated' only (bootstrap cut at real
+        # episode ends), while 'truncated' only stops the recursion.
+        dones.append(torch.tensor(float(terminated), dtype=torch.float32).to(device))
+        truncations.append(
+            torch.tensor(float(truncated), dtype=torch.float32).to(device)
+        )
+
+        next_state_tensor = torch.tensor(next_state, dtype=torch.float32).to(device)
+        if terminated or truncated:
+            # Value of the actual successor observation at the boundary:
+            # used to bootstrap truncated episodes (V of the real next
+            # state); irrelevant for terminated episodes (masked).
+            with torch.no_grad():
+                v_next = agent.critic(next_state_tensor.unsqueeze(0)).squeeze(0)
+            boundary_next_values.append(v_next.detach())
+            state, _ = train_env.reset(seed=seed + steps_collected + 1)
+        else:
+            boundary_next_values.append(torch.zeros(1, device=device))
+            state = next_state
+        steps_collected += 1
+
+    # Bootstrap for a rollout that ended mid-episode.
+    # FIX (audit P0): the value must be computed for the observation AFTER
+    # the last transition. `state_tensor` is the last collected INPUT (the
+    # state before the final step); `state` holds the true successor because
+    # the non-boundary path assigns state = next_state. If the rollout ended
+    # exactly on a boundary, `state` is a freshly reset observation and
+    # final_value is unused (ended_on_boundary -> None), so the boundary
+    # behaviour is unchanged.
+    with torch.no_grad():
+        final_value = agent.critic(
+            torch.tensor(state, dtype=torch.float32, device=device).unsqueeze(0)
+        ).squeeze(0).detach()
+    ended_on_boundary = bool(dones[-1].item()) or bool(truncations[-1].item())
+
+    return {
+        "states": states,
+        "actions": actions,
+        "log_probs": log_probs,
+        "rewards": rewards,
+        "values": values,
+        "dones": dones,
+        "truncations": truncations,
+        "boundary_next_values": boundary_next_values,
+        "final_value": final_value,
+        "ended_on_boundary": ended_on_boundary,
+    }
+
+
 def train_rto_model(config: dict):
     """
     Main function to run the PPO training and evaluation loop based on a config dictionary.
@@ -117,50 +202,23 @@ def train_rto_model(config: dict):
     print("\n--- Starting Training & Evaluation Loop ---")
     for epoch in range(config["n_epochs"]):
         # --- Training Phase ---
-        state, _ = train_env.reset(seed=SEED + epoch)
-        states, actions, log_probs, rewards, values = [], [], [], [], []
-        dones, truncations, boundary_next_values = [], [], []
-
-        steps_collected = 0
-        while steps_collected < config["timesteps_per_epoch"]:
-            state_tensor = torch.tensor(state, dtype=torch.float32).to(device)
-            action, log_prob, value = agent.select_action(state_tensor)
-
-            next_state, reward, terminated, truncated, _ = train_env.step(
-                action.cpu().numpy()
-            )
-
-            # Store experience
-            states.append(state_tensor)
-            actions.append(action)
-            log_probs.append(log_prob)
-            values.append(value)
-            rewards.append(torch.tensor(reward, dtype=torch.float32).to(device))
-            # GAE masking uses 'terminated' only (bootstrap cut at real
-            # episode ends), while 'truncated' only stops the recursion.
-            dones.append(torch.tensor(float(terminated), dtype=torch.float32).to(device))
-            truncations.append(
-                torch.tensor(float(truncated), dtype=torch.float32).to(device)
-            )
-
-            next_state_tensor = torch.tensor(next_state, dtype=torch.float32).to(device)
-            if terminated or truncated:
-                # Value of the actual successor observation at the boundary:
-                # used to bootstrap truncated episodes (V of the real next
-                # state); irrelevant for terminated episodes (masked).
-                with torch.no_grad():
-                    v_next = agent.critic(next_state_tensor.unsqueeze(0)).squeeze(0)
-                boundary_next_values.append(v_next.detach())
-                state, _ = train_env.reset(seed=SEED + epoch + steps_collected + 1)
-            else:
-                boundary_next_values.append(torch.zeros(1, device=device))
-                state = next_state
-            steps_collected += 1
-
-        # Bootstrap for a rollout that ended mid-episode
-        with torch.no_grad():
-            final_value = agent.critic(state_tensor.unsqueeze(0)).squeeze(0).detach()
-        last_was_boundary = bool(dones[-1].item()) or bool(truncations[-1].item())
+        rollout = collect_rollout(
+            agent,
+            train_env,
+            seed=SEED + epoch,
+            timesteps=config["timesteps_per_epoch"],
+            device=device,
+        )
+        states = rollout["states"]
+        actions = rollout["actions"]
+        log_probs = rollout["log_probs"]
+        rewards = rollout["rewards"]
+        values = rollout["values"]
+        dones = rollout["dones"]
+        truncations = rollout["truncations"]
+        boundary_next_values = rollout["boundary_next_values"]
+        final_value = rollout["final_value"]
+        last_was_boundary = rollout["ended_on_boundary"]
 
         # Learn from the collected experience
         returns, advantages = agent.compute_gae(
