@@ -6,8 +6,8 @@ venv/
 env/
 
 # Sensitive Files
+# (.env.example is committed intentionally: placeholders only, no secrets)
 .env
-.env.example
 
 # Node.js
 /node_modules/

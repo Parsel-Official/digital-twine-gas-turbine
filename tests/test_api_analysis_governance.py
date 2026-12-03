@@ -321,8 +321,14 @@ class TestMlopsAndOverview:
         resp = client.get("/api/status/overview")
         assert resp.status_code == 200
         data = resp.get_json()
-        assert data["status"] == "Normal"
-        assert "rul" in data
+        # Fail-closed contract: no mock KPIs are ever served. Without a
+        # reachable InfluxDB the KPI fields are omitted and status is
+        # "unavailable"; the real model loading state is always reported.
+        assert data["status"] == "unavailable"
+        assert data["data_source"] == "unavailable"
+        assert data["simulation"] is True
+        assert "model_status" in data
+        assert "rul" not in data and "alerts_24h" not in data
 
     def test_home_endpoint(self, client):
         resp = client.get("/")

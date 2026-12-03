@@ -497,11 +497,20 @@ async def test_opcua_write_node_paths():
     fake.get_node.return_value = node
     client.client = fake
     client.connected = True
-    assert await client.write_node("ns=2;s=X", 1) is True
-    assert await client.write_node("ns=2;s=X", 1, None) is True
 
-    node.write_value = _async_fail
+    # Safety contract (fail-closed): raw node writes are rejected while
+    # OPCUA_PHYSICAL_WRITE_ENABLED is not explicitly "true".
     assert await client.write_node("ns=2;s=X", 1) is False
+    assert await client.write_node("ns=2;s=X", 1, None) is False
+
+    # Even with the gate enabled, transport failures must surface as False.
+    with patch.dict(os.environ, {"OPCUA_PHYSICAL_WRITE_ENABLED": "true"}):
+        node.write_value = _async_noop
+        assert await client.write_node("ns=2;s=X", 1) is True
+        assert await client.write_node("ns=2;s=X", 1, None) is True
+
+        node.write_value = _async_fail
+        assert await client.write_node("ns=2;s=X", 1) is False
 
 
 @pytest.mark.asyncio

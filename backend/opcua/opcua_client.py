@@ -140,6 +140,15 @@ class OPCUAClient:
         Returns:
             True if successful, False otherwise
         """
+        # Safety gate (fail-closed): same physical-write gate as
+        # write_control_setpoint. Raw node writes stay disabled by default so
+        # no physical control path can be exercised in demo/CI runs.
+        if os.getenv("OPCUA_PHYSICAL_WRITE_ENABLED", "false").strip().lower() != "true":
+            logger.warning(
+                "OPC-UA physical writes are disabled; rejecting raw node write"
+            )
+            return False
+
         if not self.connected or not self.client:
             logger.error("Not connected to OPC-UA server")
             return False

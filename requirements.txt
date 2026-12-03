@@ -2,9 +2,9 @@
 Flask==3.1.1
 flask-cors==6.0.1
 Flask-SocketIO==5.3.6
-gunicorn
-eventlet
-gevent-websocket
+gunicorn==23.0.0
+eventlet==0.39.1
+gevent-websocket==0.10.1
 
 # Data Handling & Scientific Computing
 numpy==1.26.4
@@ -50,7 +50,7 @@ joblib==1.5.1
 marshmallow==3.26.1
 packaging==25.0
 patsy==1.0.1
-protobuf==3.20.3
+protobuf==5.29.6
 pycparser==2.22
 pydantic==2.11.7
 pydantic_core==2.33.2
@@ -71,19 +71,18 @@ PyJWT==2.10.1
 bcrypt==4.2.1
 python-jose[cryptography]==3.3.0
 
-# OPC-UA for Industrial Control
-asyncua==1.0.9
-opcua==0.2.11
+# OPC-UA for Industrial Control (backend imports asyncua only; legacy freeopcua removed - unusable on py3.12)
+asyncua==1.0.6
 
 # Metrics & Observability
-prometheus-client==0.21.0
+prometheus-client==0.21.1
 
 # MLOps
 mlflow==2.18.0
 
 # Bayesian Inference
 pymc==5.15.0
-arviz==0.19.2
+arviz==0.19.0
 
 # Tree Interpretation
-treeinterpreter
+treeinterpreter==0.2.3
