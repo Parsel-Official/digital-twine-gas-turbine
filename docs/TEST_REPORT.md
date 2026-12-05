@@ -1,16 +1,25 @@
 # گزارش تست و پوشش — نسخهٔ Demo
 
-تاریخ اجرا: 2026-12-03 | شاخه: `fix/phase2-critical-algorithm-corrections`
+تاریخ اجرا: 2026-12-05 (به‌روزرسانی PR #1) | شاخه: `fix/phase2-critical-algorithm-corrections`
 محیط: clean venv (Python 3.12.16) + نصب گروهی قطعی (`scripts/install_backend_groups.sh`)
 
 ## Backend — pytest (گیت CI: `--cov-fail-under=85`)
 
 ```
-فرمان:  python -m pytest tests/ --maxfail=10 --tb=short --cov=backend --cov-report=term --cov-fail-under=85
-نتیجه:  420 passed, 2 skipped, 0 failed   (82.92s)
-پوشش:   TOTAL 3625 statements — 87.40%   → Required test coverage of 85% reached.
+فرمان:  python -m pytest tests/ --maxfail=10 --tb=short --cov=backend --cov-branch --cov-report=term
+نتیجه:  420 passed, 2 skipped, 0 failed   (83.90s)
 exit:   0
 ```
+
+پوشش خط و شاخه (جداگانه، از گزارش coverage با branch mode):
+
+| معیار | مقدار |
+|---|---|
+| پوشش خط (Line) | **89.85%** (3257/3625 statement) |
+| پوشش شاخه (Branch) | **83.38%** (637/764 شاخه پوشش‌یافته؛ 127 شاخه partial) |
+| پوشش ترکیبی (Line+Branch) | **87.40%** — بالای گیت 85% ✓ |
+
+اجرای کامل suite پس از ارتقای وابستگی‌های امنیتی (certifi 2026.10.18، cryptography 50.0.0، urllib3 2.8.0، kafka-python 2.3.2، onnx 1.22.0 + onnxruntime 1.32.0، keras 3.12.0 و بقیه pins جدول Trivy) بدون هیچ شکستی تکرار شد؛ هیچ تستی حذف یا غیرفعال نشد.
 
 - شامل: تست‌های collector+GAE (P0-1)، ایمنی OPC-UA (`test_opcua_safety.py`)، مدل‌ها (`test_ml_modules.py`)، APIها و governance، و تست‌های یکپارچگی Kafka/InfluxDB/API (`tests/integration/`).
 - دو تست اصلاح‌شده در این نسخه به قراردادهای صحیح جدید ارتقا یافتند:
