@@ -42,7 +42,7 @@ jobs:
         pip install flake8
         if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
         if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
-        if [ -f requirements-training.txt ]; then pip install -r requirements-training.txt; fi
+        if [ -f requirements-training.txt ]; then pip install -r requirements-training.txt --extra-index-url https://download.pytorch.org/whl/cpu; fi
 
     - name: Lint with flake8 (real gate, no error masking)
       run: |
