@@ -42,7 +42,7 @@ annotated-types==0.7.0
 cffi==2.0.0
 charset-normalizer==3.4.3
 ciso8601==2.3.2
-cryptography==50.0.0
+# cryptography unpinned: mlflow 3.11.0 requires its own range
 filelock==4.2.1
 greenlet==3.2.3
 h11==0.16.0
@@ -70,7 +70,7 @@ mysql-connector-python==9.4.0
 # Security & Authentication
 PyJWT==2.14.0
 bcrypt==4.2.1
-python-jose[cryptography]==3.4.0
+# python-jose removed: unused dependency (JWT via PyJWT); CVE-2026-85394 has no upstream fix
 
 # OPC-UA for Industrial Control (backend imports asyncua only; legacy freeopcua removed - unusable on py3.12)
 asyncua==1.0.6
@@ -79,7 +79,7 @@ asyncua==1.0.6
 prometheus-client==0.21.1
 
 # MLOps
-mlflow==2.20.3
+mlflow==3.11.0
 
 # Bayesian Inference
 pymc==5.15.0
