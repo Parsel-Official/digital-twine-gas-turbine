@@ -4,6 +4,14 @@ import React from 'react';
 import { screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
+// jsdom has no requestAnimationFrame; scheduling one frame and stopping the
+// recursion keeps the draw-effect arms exercised while remaining stable
+// under istanbul instrumentation (no infinite setState loop).
+beforeAll(() => {
+  global.requestAnimationFrame = () => 0; // schedule nothing: single-frame draw
+  global.cancelAnimationFrame = () => {};
+});
+
 import GasTurbineViewer from './GasTurbineViewer';
 import { renderWithProviders } from '../../test-utils';
 
