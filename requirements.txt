@@ -79,7 +79,7 @@ asyncua==1.0.6
 prometheus-client==0.21.1
 
 # MLOps
-mlflow==3.11.0
+mlflow==3.18.0
 
 # Bayesian Inference
 pymc==5.15.0
