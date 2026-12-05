@@ -1,7 +1,7 @@
 // Behavioral tests for the 2D canvas turbine viewer: selection highlight
 // arms, rotation toggle, and canvas click selection.
 import React from 'react';
-import { screen, fireEvent, act } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import GasTurbineViewer from './GasTurbineViewer';
