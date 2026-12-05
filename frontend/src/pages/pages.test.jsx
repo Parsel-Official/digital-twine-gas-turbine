@@ -3,7 +3,7 @@
 // simulation badge), Control (mode gating and dispatches), Alarms (filters
 // and statistics), Optimization, Maintenance and GraphAnalysis.
 import React from 'react';
-import { screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import LoginPage from './Login';
@@ -14,8 +14,6 @@ import Alarms from './Alarms';
 import Optimization from './Optimization';
 import Maintenance from './Maintenance';
 import GraphAnalysis from './GraphAnalysis';
-import { loginUser } from '../features/auth/authSlice';
-import { fetchLatestRul } from '../features/pdm/pdmSlice';
 import { renderWithProviders, createTestStore, sensorPoint } from '../test-utils';
 
 jest.mock('../api/predictionApi', () => ({
@@ -170,7 +168,7 @@ describe('Monitoring page (product honesty)', () => {
 
   test('connection chip reflects the websocket state', () => {
     const demo = createTestStore().getState().rtm;
-    const { rerender } = renderWithProviders(<Monitoring />, {
+    renderWithProviders(<Monitoring />, {
       preloadedState: { rtm: { ...demo, liveData: [], isConnected: false } },
     });
     expect(screen.getByText('Disconnected')).toBeInTheDocument();

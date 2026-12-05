@@ -29,7 +29,6 @@ describe('CircularGauge', () => {
     const { rerender } = renderWithProviders(
       <CircularGauge value={10} warningThreshold={70} criticalThreshold={90} />
     );
-    const green = '#8BC34A';
     // rerender with same providers/store is fine for pure display logic
     rerender(<CircularGauge value={75} warningThreshold={70} criticalThreshold={90} />);
     rerender(<CircularGauge value={95} warningThreshold={70} criticalThreshold={90} />);

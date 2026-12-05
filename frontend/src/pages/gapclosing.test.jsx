@@ -16,7 +16,6 @@ import AppRouter from '../routes/AppRouter';
 import { io } from 'socket.io-client';
 import webSocketClient from '../api/webSocketClient';
 import { renderWithProviders, createTestStore } from '../test-utils';
-import { addDataPoint } from '../features/rtm/rtmSlice';
 import { updateRtoSuggestion } from '../features/rto/rtoSlice';
 
 jest.mock('../api/rtoApi', () => ({

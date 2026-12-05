@@ -1,9 +1,9 @@
 # Core Web Framework & Server
-Flask==3.1.1
+Flask==3.1.3
 flask-cors==6.0.1
 Flask-SocketIO==5.3.6
 gunicorn==23.0.0
-eventlet==0.39.1
+eventlet==0.40.3
 gevent-websocket==0.10.1
 
 # Data Handling & Scientific Computing
@@ -16,39 +16,39 @@ statsmodels==0.14.5
 # Database & Messaging Clients
 PyMySQL==1.1.1
 influxdb-client==1.49.0
-kafka-python==2.2.15
+kafka-python==2.3.2
 
 # ML Model Inference
-onnx==1.17.0
-onnxruntime==1.22.1
+onnx==1.22.0
+onnxruntime==1.32.0
 
 # Core Utilities & Dependencies
 blinker==1.9.0
-certifi==2025.8.3
+certifi==2026.10.18
 click==8.2.1
 itsdangerous==2.2.0
 Jinja2==3.1.6
 MarkupSafe==3.0.2
-python-dotenv==1.1.1
-python-engineio==4.12.2
-python-socketio==5.11.2
-requests==2.32.4
+python-dotenv==1.2.2
+python-engineio==4.13.2
+python-socketio==5.16.2
+requests==2.33.0
 six==1.17.0
-urllib3==2.5.0
-Werkzeug==3.1.3
+urllib3==2.8.0
+Werkzeug==3.1.9
 # Dependencies of the above libraries
 annotated-types==0.7.0
-cffi==1.17.1
+cffi==2.0.0
 charset-normalizer==3.4.3
 ciso8601==2.3.2
-cryptography==45.0.5
-filelock==3.18.0
+cryptography==50.0.0
+filelock==4.2.1
 greenlet==3.2.3
 h11==0.16.0
 idna==3.10
 joblib==1.5.1
 marshmallow==3.26.1
-packaging==25.0
+packaging==24.2
 patsy==1.0.1
 protobuf==5.29.6
 pycparser==2.22
@@ -59,7 +59,7 @@ pytz==2025.2
 reactivex==4.0.4
 simple-websocket==1.1.0
 threadpoolctl==3.6.0
-typing_extensions==4.14.1
+typing_extensions==4.15.0
 tzdata==2025.2
 wrapt==1.17.3
 wsproto==1.2.0

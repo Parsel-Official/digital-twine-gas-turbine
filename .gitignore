@@ -5,6 +5,12 @@ __pycache__/
 venv/
 env/
 
+# Test coverage output (generated, never commit)
+.coverage
+.coverage.*
+htmlcov/
+/frontend/coverage/
+
 # Sensitive Files
 # (.env.example is committed intentionally: placeholders only, no secrets)
 .env

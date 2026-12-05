@@ -60,7 +60,7 @@ describe('useApiCall', () => {
     await act(async () => {
       try {
         await result.current.execute();
-      } catch (e) {
+      } catch {
         /* expected */
       }
     });
@@ -71,7 +71,7 @@ describe('useApiCall', () => {
     await act(async () => {
       try {
         await r2.current.execute();
-      } catch (e) {
+      } catch {
         /* expected */
       }
     });

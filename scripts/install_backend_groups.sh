@@ -27,7 +27,7 @@ $PY -m pip install -q PyMySQL==1.1.1 influxdb-client==1.49.0 kafka-python==2.2.1
     SQLAlchemy==2.0.41 mysql-connector-python==9.4.0 requests==2.32.4
 
 echo "== G4 ML inference =="
-$PY -m pip install -q onnx==1.17.0 onnxruntime==1.22.1 joblib==1.5.1 threadpoolctl==3.6.0
+$PY -m pip install -q onnx==1.22.0 onnxruntime==1.32.0 joblib==1.5.1 threadpoolctl==3.6.0
 
 echo "== G5 security =="
 $PY -m pip install -q PyJWT==2.10.1 bcrypt==4.2.1 "python-jose[cryptography]==3.3.0"

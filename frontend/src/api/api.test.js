@@ -1,6 +1,5 @@
 // Tests for the API client layer: base client (interceptors), the thin API
 // modules, and the WebSocket service.
-import axios from 'axios';
 
 jest.mock('../app/store', () => {
   const state = { auth: { token: null } };

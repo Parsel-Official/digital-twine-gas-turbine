@@ -11,7 +11,7 @@ import ControlPage from './industrial/ControlPage';
 import CSMPage from './CSMPage';
 import ThermovisionPage from './ThermovisionPage';
 import DataLogger from './DataLogger';
-import { renderWithProviders, createTestStore } from '../test-utils';
+import { renderWithProviders } from '../test-utils';
 
 describe('PDMPage interactions', () => {
   test('toggles the AI control switch and renders gauges', () => {

@@ -12,4 +12,6 @@ onnxscript==0.7.2
 skl2onnx==1.20.0
 tensorflow-cpu==2.19.0
 tf2onnx==1.17.0
+# keras must stay numpy<2-compatible (3.16 breaks Sequential with numpy 1.26)
+keras==3.12.0
 treeinterpreter==0.2.3
