@@ -46,9 +46,9 @@ cryptography==50.0.0
 filelock==4.2.1
 greenlet==3.2.3
 h11==0.16.0
-idna==3.10
+idna==3.15
 joblib==1.5.1
-marshmallow==3.26.1
+marshmallow==3.26.2
 packaging==24.2
 patsy==1.0.1
 protobuf==5.29.6
@@ -68,9 +68,9 @@ SQLAlchemy==2.0.41
 mysql-connector-python==9.4.0
 
 # Security & Authentication
-PyJWT==2.10.1
+PyJWT==2.14.0
 bcrypt==4.2.1
-python-jose[cryptography]==3.3.0
+python-jose[cryptography]==3.4.0
 
 # OPC-UA for Industrial Control (backend imports asyncua only; legacy freeopcua removed - unusable on py3.12)
 asyncua==1.0.6
@@ -79,7 +79,7 @@ asyncua==1.0.6
 prometheus-client==0.21.1
 
 # MLOps
-mlflow==2.18.0
+mlflow==2.20.3
 
 # Bayesian Inference
 pymc==5.15.0
