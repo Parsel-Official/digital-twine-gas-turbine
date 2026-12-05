@@ -20,7 +20,7 @@ $PY -m pip install -q Flask==3.1.1 flask-cors==6.0.1 Flask-SocketIO==5.3.6 \
     gunicorn==23.0.0 eventlet==0.39.1 gevent-websocket==0.10.1 python-dotenv==1.1.1
 
 echo "== G2 data stack (pins enforce numpy<2) =="
-$PY -m pip install -q numpy==1.26.4 pandas==2.1.4 scikit-learn==1.7.1 scipy==1.15.3 statsmodels==0.14.5
+$PY -m pip install -q numpy==1.26.4 pandas==2.1.4 scikit-learn==1.7.1 scipy==1.15.3 statsmodels==0.14.5 matplotlib==3.9.2
 
 echo "== G3 infra clients =="
 $PY -m pip install -q PyMySQL==1.1.1 influxdb-client==1.49.0 kafka-python==2.2.15 \
